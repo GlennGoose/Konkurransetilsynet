@@ -7,7 +7,7 @@ app = FastAPI()
 
 @app.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Hello Fredrik and Adrian"}
 
 
 @app.get("/hello/{name}")
