@@ -8,7 +8,7 @@ from pathlib import Path
 
 import requests
 
-OUT = Path(__file__).parent.parent / "input_real"
+OUT = Path(__file__).parent.parent / "input"
 API = "https://data.brreg.no/regnskapsregisteret/regnskap/"
 YEARS = [2023, 2024, 2025]
 

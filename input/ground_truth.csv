@@ -1,0 +1,9 @@
+year,flag_type,municipality_no,expected,label
+2024,LOCAL_CONCENTRATION_INCREASE,1120,1,S1 takeover of Harveland Asfaltering
+2025,LOCAL_CONCENTRATION_INCREASE,5053,1,S2 60 % stake in Austad Maskinstasjon
+2024,TENDER_CONCENTRATION_INCREASE,1804,1,S3 tenders in Bodø won by one company
+2025,TENDER_CONCENTRATION_INCREASE,1804,2,"S3 follow-on, same company keeps winning (acceptable)"
+2024,LOCAL_CONCENTRATION_INCREASE,3230,0,D1 35 % stake is not control
+2025,LOCAL_CONCENTRATION_INCREASE,3230,0,D1 35 % stake is not control
+2024,TENDER_CONCENTRATION_INCREASE,4601,0,D2 Bergen tenders stay spread out
+2025,TENDER_CONCENTRATION_INCREASE,4601,0,D2 Bergen tenders stay spread out

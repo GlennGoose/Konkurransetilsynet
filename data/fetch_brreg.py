@@ -19,7 +19,7 @@ from pathlib import Path
 
 import requests
 
-OUT = Path(__file__).parent.parent / "input_real"
+OUT = Path(__file__).parent.parent / "input"
 
 BRREG = "https://data.brreg.no/enhetsregisteret/api"
 KARTVERKET = "https://ws.geonorge.no/adresser/v1/sok"
