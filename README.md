@@ -81,5 +81,19 @@ Data needed:
 Data needed:
 - 'establishments.csv' (employees, nace, orgnr) cross-referenced against 'accounts.csv' (revenue)
 
-### Explaining 'ground_truth.csv' 
+### ❓ Why add 'ground_truth.csv' ❓
 
+* Description:
+Generated test data containing planted market events to evaluate model detection accuracy. 
+
+* Contents:
+Planted target events (expected = 1 or 2):
+Valid concentration shifts, such as corporate takeovers and public tender captures 1.
+
+* Decoy / distractor events (expected = 0):
+Non-qualifying events, such as minority equity acquisitions (such as 35% stake) or
+spread-out procurement tenders, designed to test against false positives 1, 2. 
+
+* Pipeline Purpose:
+Serves as the ground-truth baseline for "evaluation.py" to compute precision, recall, 
+and detection accuracy 2.
