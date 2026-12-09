@@ -4,7 +4,7 @@
 import uvicorn
 from fastapi import FastAPI
 
-app = FastAPI(title="Anomaly Finderz", version="1.0")
+app = FastAPI(title="AnomalyFinderz", version="1.0")
 
 
 if __name__ == "__main__":
