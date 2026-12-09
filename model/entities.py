@@ -50,13 +50,14 @@ class Tender:
     value_nok:float
     winner_orgnr: str
 
-@dataclass(frozen=True)
+@dataclass
 class Dataset:
 
     units: List[LegalUnit] = field(default_factory=list)
     establishments: List[Establishment] = field(default_factory=list)
     accounts: List[Accounts] = field(default_factory=list)
-    owenership: List[OwnershipLink] = field(default_factory=list)
+    ownership: List[OwnershipLink] = field(default_factory=list)
     tenders: List[Tender] = field(default_factory=list)
     centrality: Dict[str, float] = field(default_factory=dict)
     municipality_no: Dict[str, str] = field(default_factory=dict)
+    municipality_names: Dict[str, str] = field(default_factory=dict)
