@@ -4,7 +4,7 @@ from typing import List, Optional
 
 from fastapi import APIRouter, HTTPException, Query
 
-import configuration
+import config
 from services.market_service import MarketService
 
 router = APIRouter(tags=["market"])

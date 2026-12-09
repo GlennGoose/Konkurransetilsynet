@@ -7,6 +7,7 @@ import unittest
 
 from analysis.concentration import concentration_ratio, hhi, shares_from_weights
 from analysis.markets import establishment_weights
+from analysis.ownership import group_map
 
 
 class ConcentrationTests(unittest.TestCase):
@@ -60,6 +61,26 @@ class WeightTests(unittest.TestCase):
         w = establishment_weights(self.establishments, self.revenue, 2024)
         self.assertAlmostEqual(sum(shares_from_weights(w).values()), 100)
 
+def link(owner, owned, pct):
+    """One row from ownership.csv."""
+    return {"year": "2023", "owner_orgnr": owner, "owned_orgnr": owned, "share_pct": str(pct)}
+
+
+class OwnershipTests(unittest.TestCase):
+    """H owns 100 % of A, A owns 60 % of B, B owns 30 % of C."""
+
+    def test_group_chain_and_minority(self):
+        links = [link("H", "A", 100), link("A", "B", 60), link("B", "C", 30)]
+        groups = group_map(links, 2023, ["H", "A", "B", "C"])
+        # B -> A -> H, so B belongs to H
+        self.assertEqual(groups["B"], "H")
+        # 30 % is not control, so C is its own group
+        self.assertEqual(groups["C"], "C")
+
+    def test_group_cycle_does_not_hang(self):
+        # A owns B and B owns A. Must finish instead of looping forever
+        links = [link("A", "B", 100), link("B", "A", 100)]
+        group_map(links, 2023, ["A", "B"])
 
 if __name__ == "__main__":
     unittest.main()

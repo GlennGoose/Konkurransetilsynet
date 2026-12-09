@@ -1,4 +1,5 @@
 """Here we have the revenue weights per establishment that are used to compute market shares."""
+from __future__ import annotations
 from statistics import median
 from typing import Dict, List, Tuple
 
