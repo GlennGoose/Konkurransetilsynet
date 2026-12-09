@@ -2,7 +2,7 @@ import math
 from configuration import DETOUR_FACTOR, DRIVE_SPEED_KMH, CATCHMENT_MINUTES
 
 # Calculating the aerial (sircle) distance between 2 point in km using the Haversine formula
-def haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+def haversine_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
     r = 6371.0 # Earth's radius in km
     delta_lat = math.radians(lat2 - lat1)
