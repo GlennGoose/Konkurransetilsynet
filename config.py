@@ -35,3 +35,8 @@ TENDER_MIN_COUNT = 15                       # We set a threshold of at least 15 
                                             # Too few creates an artificially high HHI, without having any real effect. This threshold solves for that.
 TENDER_DELTA_HHI = 800                      # We set a much higher tender delta HHI threshold. The reason is due to tenders data being less even.
                                             # A few big tenders can create large changes to the HHI.
+
+MIN_ESTABLISHMENTS = 3      # a local market needs at least 3 establishments to be flagged
+DOMINANCE_SHARE = 50.0      # dominant = at least 50 % of the revenue ...
+DOMINANCE_LEAD = 20.0       # ... at least 20 points ahead of number two ...
+DOMINANCE_YEARS = 2         # ... for this many years in a row

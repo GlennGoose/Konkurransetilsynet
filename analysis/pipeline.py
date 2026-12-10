@@ -1,5 +1,4 @@
 """Runs the analysis and returns the results as plain lists of dicts."""
-import csv
 from types import SimpleNamespace
 
 import config
@@ -8,12 +7,8 @@ from analysis.flags import LOCAL_INCREASE, Flag, screening_hit, severity
 from analysis.markets import calculate_local_market_hhi, establishment_weights
 from analysis.ownership import group_map
 from analysis.tenders import tender_flags
-
-
-def read(name):
-    """Reads one CSV file in input/ as a list of rows."""
-    with open(config.INPUT_DIR / name, encoding="utf-8-sig") as f:
-        return list(csv.DictReader(f))
+from analysis.dominance import dominance_flags
+from data.readers import read
 
 
 def municipality_centres(establishments):
@@ -28,7 +23,10 @@ def municipality_centres(establishments):
 
 
 def local_hhi(establishments, revenue, links, centrality, centres, year):
-    """Local HHI per municipality for one year, with companies merged into groups."""
+    """Local HHI per municipality for one year, with companies merged into groups.
+
+    Returns {municipality: (HHI, number of establishments in the market)}.
+    """
     rows = [e for e in establishments if e["year"] == year]
     # find_competitors_in_catchment reads est.lat, so the rows are turned into objects
     sites = [
@@ -41,8 +39,8 @@ def local_hhi(establishments, revenue, links, centrality, centres, year):
 
     result = {}
     for muni in centres:
-        value, _, _ = calculate_local_market_hhi(muni, int(year), centrality, centres, sites, weights, groups)
-        result[muni] = value
+        value, count, _ = calculate_local_market_hhi(muni, int(year), centrality, centres, sites, weights, groups)
+        result[muni] = (value, count)
     return result
 
 
@@ -51,8 +49,10 @@ def local_flags(local, muni_names):
     flags = []
     years = sorted(local)
     for before_year, year in zip(years, years[1:]):
-        for muni, after in local[year].items():
-            before = local[before_year].get(muni, 0.0)
+        for muni, (after, count) in local[year].items():
+            if count < config.MIN_ESTABLISHMENTS:
+                continue          # too few establishments: the HHI says nothing about competition
+            before = local[before_year].get(muni, (0.0, 0))[0]
             delta = after - before
             if screening_hit(after, delta):
                 flags.append(Flag(
@@ -65,9 +65,9 @@ def local_flags(local, muni_names):
                     hhi_after=round(after),
                     delta=round(delta),
                     explanation=f"Local HHI rose from {before:.0f} to {after:.0f}",
+                    evidence=[f"{count} establishments in the local market"],
                 ))
     return flags
-
 
 def as_row(flag):
     """Turns a Flag into a dict with the column names used in output/ and evaluation."""
@@ -114,5 +114,6 @@ def run_analysis(nace_prefix=config.DEFAULT_NACE_PREFIX):
     local = {year: local_hhi(establishments, revenue, links, centrality, centres, year) for year in years}
 
     flags = local_flags(local, muni_names) + tender_flags(read("tenders.csv"), links, muni_names)
+    flags += dominance_flags(establishments, revenue, links, centrality, centres, years, names, muni_names)
     flags.sort(key=lambda f: f.severity, reverse=True)
     return overview, [as_row(f) for f in flags]
