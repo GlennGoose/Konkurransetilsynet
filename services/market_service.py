@@ -3,6 +3,7 @@
 The routers call this class and get plain lists of dicts that can be sent as JSON.
 """
 import config
+from evaluation import evaluate
 from analysis.pipeline import run_analysis
 
 
@@ -28,6 +29,11 @@ class MarketService:
         if flag_type is not None:
             rows = [f for f in rows if f["flag_type"] == flag_type]
         return [f for f in rows if f.get("delta_hhi", 0) >= min_delta]
+
+    def evaluation(self, nace):
+        """Checks the flags against ground_truth.csv and returns the result as text."""
+        _, flags = self._result(nace)
+        return evaluate([(f["year"], f["flag_type"], f["municipality_no"]) for f in flags])
 
     def reload(self):
         """Forget saved results, so new data in input/ is read next time."""

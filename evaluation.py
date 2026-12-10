@@ -33,10 +33,9 @@ def evaluate(flags):
         lines.append("  WRONG:  " + t["year"] + " " + t["municipality_no"] + " " + t["label"])
     return "\n".join(lines)
 
-if __name__ == "__main__": # Here we use fake flags to test the evaluation: S1 and S3 found, S2 missed, D1 wrongly flagged
-    test_flags = [
-        (2024, "LOCAL_CONCENTRATION_INCREASE", "1120"),
-        (2024, "TENDER_CONCENTRATION_INCREASE", "1804"),
-        (2024, "LOCAL_CONCENTRATION_INCREASE", "3230"),
-    ]
-    print(evaluate(test_flags))
+if __name__ == "__main__":
+    from analysis.pipeline import run_analysis
+
+    _, flags = run_analysis("42")
+    print("Flags in total:", len(flags))
+    print(evaluate([(f["year"], f["flag_type"], f["municipality_no"]) for f in flags]))
