@@ -27,11 +27,13 @@ min_delta = st.sidebar.slider("Minimum HHI increase", 0, 1000, 0, step=50)
 overview = get("/overview", {"nace": nace})
 if overview:
     df = pd.DataFrame(overview)
+    df["year"] = df["year"].astype(str)
     latest = df.iloc[-1]
     col1, col2, col3 = st.columns(3)
     col1.metric("HHI " + str(latest["year"]), int(latest["hhi"]))
     col2.metric("CR3", f'{latest["cr3"]} %')
-    col3.metric("Largest company", latest["largest"], f'{latest["largest_share"]} %')
+    col3.metric("Largest company", latest["largest"])
+    col3.caption(f'{latest["largest_share"]} % market share')
 
     st.subheader("National HHI per year")
     st.line_chart(df.set_index("year")["hhi"])

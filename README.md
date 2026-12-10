@@ -92,8 +92,15 @@ Valid concentration shifts, such as corporate takeovers and public tender captur
 
 * Decoy / distractor events (expected = 0):
 Non-qualifying events, such as minority equity acquisitions (such as 35% stake) or
-spread-out procurement tenders, designed to test against false positives 1, 2. 
+spread-out procurement tenders, designed to test against false positives.
 
 * Pipeline Purpose:
-Serves as the ground-truth baseline for "evaluation.py" to compute precision, recall, 
-and detection accuracy 2.
+Serves as the ground truth for evaluation.py, which counts how many planted events are found and how many decoys are wrongly flagged.
+
+## Results on real data
+
+The analysis gave 31 flags. The three planted events were all found, and none of the four decoys were flagged.
+
+| Year | Market | Flag | Real or false | Why |
+|---|---|---|---|---|
+| 2023–2025 | National (42.99) | High concentration | False | Q-STAR Energy is a staffing agency registered under NACE 42.990 in Brreg. Its revenue makes it look like the largest company (30 %), which inflates HHI. NACE codes are self-reported and not always correct. |
