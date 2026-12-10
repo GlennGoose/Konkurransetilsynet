@@ -50,4 +50,4 @@ else:
 st.subheader("Check against ground truth")
 evaluation = get("/evaluation", {"nace": nace})
 if evaluation:
-    st.json(evaluation)
+    st.text(evaluation["text"])
