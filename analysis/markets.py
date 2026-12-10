@@ -1,53 +1,77 @@
-"""Here we have the revenue weights per establishment that are used to compute market shares."""
+"""Market weights and local markets based on drive time."""
 from __future__ import annotations
+
+from dataclasses import dataclass
 from statistics import median
 from typing import Dict, List, Tuple
 
-from model.entities import Establishment
-from analysis.geo import (haversine_distance,
-                          estimate_drive_time_minutes,
-                          get_catchment_minutes,)
-from analysis.concentration import shares_from_weights, hhi
+from analysis.concentration import hhi, shares_from_weights
+from analysis.geo import estimate_drive_time_minutes, get_catchment_minutes, haversine_distance
+
+
+@dataclass
+class Weighted:
+    """An establishment together with its group and weight (used by changes.py)."""
+    est: object
+    group: str
+    weight: float
+
+
+def company_revenue(revenue, year, orgnr):
+    """Looks up revenue whether the year is stored as text, as a number or not at all."""
+    for key in ((year, orgnr), (str(year), orgnr), (int(year), orgnr), orgnr):
+        if key in revenue:
+            return revenue[key]
+    return None
+
 
 def establishment_weights(establishments, revenue, year):
-    """Split each company's revenue across its establishments by number of employees. We use rows from estalbishments.csv for establishments.
-   {(year, orgnr): revenue} from accounts.csv for revenue, companies without accounts get employees x median revenue per employee and
-    returns is {est_id: weight}."""
-    year = str(year)
-    rows = [e for e in establishments if e["year"] == year]
+    """Splits each company's revenue across its establishments by employees.
 
-    employees = {} # Here we have total employees per company for this year
+    Companies without accounts get employees times the median revenue per employee.
+    Returns {est_id: weight}.
+    """
+    rows = [e for e in establishments if str(e.get("year", year)) == str(year)]
+
+    employees = {}
     for e in rows:
-        employees[e["orgnr"]] = employees.get(e["orgnr"], 0) + int(e["employees"])
+        employees[e["orgnr"]] = employees.get(e["orgnr"], 0) + float(e["employees"])
 
-    per_employee = [revenue[(year, orgnr)] / n for orgnr, n in employees.items()  # Here we use median revenue per employee, for companies without accounts.
-                    if (year, orgnr) in revenue and n > 0]
+    per_employee = []
+    for orgnr, n in employees.items():
+        value = company_revenue(revenue, year, orgnr)
+        if value is not None and n > 0:
+            per_employee.append(value / n)
     fallback = median(per_employee) if per_employee else 0.0
 
     weights = {}
     for e in rows:
-        orgnr, n = e["orgnr"], int(e["employees"])
-        if (year, orgnr) in revenue and employees[orgnr] > 0:
-            weights[e["est_id"]] = revenue[(year, orgnr)] * n / employees[orgnr]
+        orgnr = e["orgnr"]
+        n = float(e["employees"])
+        value = company_revenue(revenue, year, orgnr)
+        if value is not None and employees[orgnr] > 0:
+            weights[e["est_id"]] = value * n / employees[orgnr]
         else:
             weights[e["est_id"]] = n * fallback
     return weights
 
-# Finding all active establishments located within a drive-time radius
-# (max_minutes) from a target municipality center.
+
+# Finds all establishments within a drive-time radius
+# (max_minutes) from a municipality centre.
 def find_competitors_in_catchment(
     target_lat: float,
     target_lon: float,
     max_minutes: float,
-    establishments: List[Establishment],
-) -> List[Establishment]:
-
+    establishments: List,
+) -> List:
     competitors = []
     for est in establishments:
         dist_km = haversine_distance(target_lat, target_lon, est.lat, est.lon)
         drive_mins = estimate_drive_time_minutes(dist_km)
-        if drive_mins <= max_minutes: competitors.append(est)
+        if drive_mins <= max_minutes:
+            competitors.append(est)
     return competitors
+
 
 # Computes local market concentration (HHI) for a municipality's catchment area.
 # Returns: (market_hhi, competitor_count, catchment_minutes)
@@ -56,7 +80,7 @@ def calculate_local_market_hhi(
     year: int,
     centrality_map: Dict[str, int],
     municipality_coords: Dict[str, Tuple[float, float]],
-    year_establishments: List[Establishment],
+    year_establishments: List,
     establishment_revenues: Dict[str, float],
     orgnr_to_group: Dict[str, str] | None = None,
 ) -> Tuple[float, int, float]:
@@ -70,16 +94,20 @@ def calculate_local_market_hhi(
 
     center_lat, center_lon = municipality_coords[municipality_no]
 
-# Filter competitors within the driving-time boundary
-
+    # Filter competitors within the drive-time boundary
     competitors = find_competitors_in_catchment(
-    center_lat, center_lon, catchment_mins, year_establishments
-)
+        center_lat, center_lon, catchment_mins, year_establishments
+    )
 
-    if not competitors: return 0.0, 0, catchment_mins
+    # The municipality's own establishments always belong to its market
+    for est in year_establishments:
+        if getattr(est, "municipality_no", None) == municipality_no and est not in competitors:
+            competitors.append(est)
 
+    if not competitors:
+        return 0.0, 0, catchment_mins
 
-# Aggregate competitor revenue by orgnr
+    # Sum revenue per group (or per company when no group is given)
     group_revenues: Dict[str, float] = {}
     for est in competitors:
         if isinstance(est, dict):
@@ -91,19 +119,12 @@ def calculate_local_market_hhi(
 
         rev = float(establishment_revenues.get(est_id, 0.0))
         group = str(orgnr_to_group.get(orgnr, orgnr)) if orgnr_to_group else orgnr
-
         group_revenues[group] = group_revenues.get(group, 0.0) + rev
 
-    if not group_revenues or sum(group_revenues.values()) == 0:
+    if sum(group_revenues.values()) == 0:
         return 0.0, len(competitors), catchment_mins
 
-
-# Calculate market shares and HHI
-
-    weights = list(group_revenues.values())
-    if sum(weights) == 0:
-        return 0.0, len(competitors), catchment_mins
-
+    # Market shares and HHI
     shares = shares_from_weights(group_revenues)
     market_hhi = hhi(shares)
 
