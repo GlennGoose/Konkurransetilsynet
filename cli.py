@@ -1,33 +1,34 @@
-"""All establishments are treated as one market. Market shares come from revenue in accounts.csv. Run python cli.py"""
+"""Runs the whole analysis from the terminal.
 
-import csv
-from pathlib import Path
+It prints national key figures and the flags, and saves the flags to output/flags.csv.
 
-from analysis.concentration import concentration_ratio, hhi, shares_from_weights
+Run:  python cli.py               (NACE 42, both road codes)
+      python cli.py --nace 42.11  (only one of them)"""
+import argparse
 
-INPUT = Path(__file__).parent / "input"
-
-
-def read(name):
-    with open(INPUT / name, encoding="utf-8-sig") as f:
-        return list(csv.DictReader(f)) # Here it reads one csv file as a list of rows
+import config
+from analysis.pipeline import run_analysis
+from report.output import print_summary, write_csv
 
 
 def main():
-    establishments = read("establishments.csv") # Looks up revenue by year and orgnr
-    revenue = {(a["year"], a["orgnr"]): float(a["revenue"]) for a in read("accounts.csv")} # Looks up the company name by orgnr.
-    names = {u["orgnr"]: u["name"] for u in read("units.csv")}
+    # Lets you choose the NACE code from the terminal instead of changing the code
+    parser = argparse.ArgumentParser(description="Market concentration in road construction")
+    parser.add_argument("--nace", default=config.DEFAULT_NACE_PREFIX,
+                        help="NACE prefix, for example 42, 42.11 or 42.99")
+    args = parser.parse_args()
 
-    for year in sorted({e["year"] for e in establishments}): # keeps only companies with an establishment and revenue that year.
-        companies = {e["orgnr"] for e in establishments if e["year"] == year}
-        weights = {c: revenue[(year, c)] for c in companies if (year, c) in revenue}
-        shares = shares_from_weights(weights) # Find the company with the largest market share
-        largest = max(shares, key=shares.get)
-        print(year)
-        print("  Companies:        ", len(companies), " (with revenue:", len(weights), ")")
-        print("  HHI:              ", round(hhi(shares)))
-        print("  CR3:              ", round(concentration_ratio(shares), 1), "%")
-        print("  Largest company:  ", names.get(largest, largest), round(shares[largest], 1), "%")
+    overview, flags = run_analysis(args.nace)
+
+    print_summary(f"NATIONAL OVERVIEW (NACE {args.nace})", overview)
+    print()
+
+    # Only the most useful columns, so the table fits in the terminal
+    columns = ["year", "flag_type", "municipality_no", "entity_name", "delta", "severity"]
+    print_summary(f"FLAGS ({len(flags)})", [{c: f[c] for c in columns} for f in flags])
+    print()
+
+    print("Flags saved to:", write_csv(flags))
 
 
 if __name__ == "__main__":
