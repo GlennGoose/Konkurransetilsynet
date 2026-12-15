@@ -23,8 +23,9 @@ class ThinMarketTests(unittest.TestCase):
         self.assertEqual(self.flags_for(config.MIN_ESTABLISHMENTS - 1), [])
 
     def test_flag_carries_its_evidence(self):
-        flag = self.flags_for(4)[0]
-        self.assertIn("4 establishments", flag.evidence[0])
+        count = config.MIN_ESTABLISHMENTS + 1
+        flag = self.flags_for(count)[0]
+        self.assertIn(f"{count} establishments", flag.evidence[0])
 
 
 class DominanceTests(unittest.TestCase):
@@ -37,6 +38,12 @@ class DominanceTests(unittest.TestCase):
 
     def test_small_share(self):
         self.assertFalse(is_dominant(40.0, 30.0))
+
+    def test_exactly_at_the_limits_is_dominant(self):
+        self.assertTrue(is_dominant(config.DOMINANCE_SHARE, config.DOMINANCE_LEAD))
+
+    def test_just_below_the_lead_is_not_dominant(self):
+        self.assertFalse(is_dominant(config.DOMINANCE_SHARE, config.DOMINANCE_LEAD - 0.1))
 
     def test_local_shares_adds_up_per_group(self):
         site = lambda est_id, orgnr: SimpleNamespace(est_id=est_id, orgnr=orgnr, municipality_no="M", lat=60.0, lon=10.0)
@@ -59,8 +66,17 @@ class SensitivitySettingsTests(unittest.TestCase):
         before = (config.DETOUR_FACTOR, geo.DETOUR_FACTOR, list(config.SCREEN_RULES), list(geo.CATCHMENT_MINUTES))
         with settings(2.0, 40.0, 0.5, 2.0):
             self.assertEqual(geo.DETOUR_FACTOR, 2.0)           # geo.py has its own copy, so it must change too
-            self.assertEqual(geo.get_catchment_minutes(900), config.CATCHMENT_MINUTES[0][1])
+            self.assertEqual(geo.get_catchment_minutes(900), 5.0)       # 10 min × 0.5
+            self.assertEqual(config.SCREEN_RULES[0], (2000, 300.0))     # 150 × 2.0
         after = (config.DETOUR_FACTOR, geo.DETOUR_FACTOR, list(config.SCREEN_RULES), list(geo.CATCHMENT_MINUTES))
+        self.assertEqual(before, after)
+
+    def test_settings_are_restored_after_an_error(self):
+        before = (config.DETOUR_FACTOR, geo.DETOUR_FACTOR, list(config.SCREEN_RULES))
+        with self.assertRaises(RuntimeError):
+            with settings(2.0, 40.0, 0.5, 2.0):
+                raise RuntimeError("simulated crash")
+        after = (config.DETOUR_FACTOR, geo.DETOUR_FACTOR, list(config.SCREEN_RULES))
         self.assertEqual(before, after)
 
 
