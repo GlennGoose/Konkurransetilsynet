@@ -1,2 +1,12 @@
+# PyCharm settings, different for each of us
 .idea/
+
+# Files Python makes by itself when it runs
 __pycache__/
+*.pyc
+
+# The virtual environment, everyone makes their own from requirements.txt
+.venv/
+
+# Mac system files
+.DS_Store
