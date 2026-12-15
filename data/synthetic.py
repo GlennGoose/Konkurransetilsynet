@@ -12,7 +12,7 @@ Because we know exactly what we planted, we can check if the analysis finds it.
 
 Planted events (expected = 1 must be flagged, 0 must not):
   S1 2024  Klepp (1120)     Harveland Asfaltering is taken over by the owner of Håland Asfalt  -> 1
-  S2 2025  Skaun (5053)     The owner of Aarstad Anlegg buys 60 % of Austad Maskinstasjon      -> 1
+  S2 2025  Inderøy (5053)   The owner of Aarstad Anlegg buys 60 % of Austad Maskinstasjon      -> 1
   S3 2024  Bodø (1804)      One company starts winning most road tenders                        -> 1
   D1 all   Gjerdrum (3230)  35 % stake in Alt i Asfalt is not control                           -> 0
   D2 all   Bergen (4601)    Tenders stay spread out                                             -> 0

@@ -120,7 +120,7 @@ Data: `establishments.csv`, `accounts.csv`
  
 `input/ground_truth.csv` lists events we planted in the synthetic data:
  
-* Events that must be found (expected = 1): a takeover in Klepp, a 60 % stake in Skaun,
+* Events that must be found (expected = 1): a takeover in Klepp, a 60 % stake in Inderøy,
   and one company winning most tenders in Bodø.
 * Decoys that must not be flagged (expected = 0): a 35 % stake in Gjerdrum,
   and tenders in Bergen that stay spread out.
