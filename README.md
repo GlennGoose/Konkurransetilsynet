@@ -88,7 +88,9 @@ A municipality's own establishments are always part of its market.
 Based on the EU merger guidelines, a local market is flagged when
 HHI is at least 2000 and rose by at least 150, or HHI is at least 1000 and rose by at least 250.
 A market needs at least 2 establishments.
-For tenders, a municipality needs at least 15 tenders in a year, and HHI must rise by at least 800.
+For tenders, a municipality needs at least 15 tenders in a year, and HHI must rise by at least 800. 
+A market is also flagged as persistent dominance when one group has at least 50 % of the revenue,
+is at least 20 percentage points ahead of number two, and this lasts for at least 2 years in a row.
  
 ## Questions the tool answers
  
@@ -131,7 +133,15 @@ Result: all three planted events found, none of the four decoys flagged.
  
 ## Results on real data
  
-The analysis gave [N] flags in total. Two of them are examples we looked into:
+The analysis gave 96 flags: 65 persistent dominance, 30 local concentration increases and 1 tender flag.
+
+Most dominance flags are in small rural markets where only one or two companies are left after
+the filter of 15 employees. Smaller local competitors are not in the data, so dominance there is
+probably overstated. The 30 local increases come mostly from changes in revenue, since the
+establishments are the same every year. Only the planted takeovers are real ownership changes.
+The only tender flag is the planted one in Bodø, because the real Doffin tenders have no value or winner. 
+
+Two of them are examples we looked into:
  
 | Year | Market | Flag | Real or false | Why |
 |---|---|---|---|---|
@@ -152,4 +162,3 @@ The analysis gave [N] flags in total. Two of them are examples we looked into:
 - NACE codes are self-reported. Q-STAR Energy, a staffing agency, is registered as civil engineering.
 - A minimum of 3 establishments per market hid a merger from two companies to one in Klepp.
   We lowered it to 2, since that is the most serious kind of case.
- 
