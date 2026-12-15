@@ -14,7 +14,7 @@ import config
 from analysis import geo
 from analysis.pipeline import run_analysis
 
-# Each setting is tried with a lower value, the normal value and a higher value.
+# Each setting is tried with a lower value, the normal value and a higher value.  # The settings and thresholds to vary: 3 values for each of 4 settings gives 3^4 = 81 runs.
 DETOUR_FACTORS = [1.1, 1.3, 1.6]
 SPEEDS_KMH = [45.0, 55.0, 70.0]
 CATCHMENT_SCALES = [0.5, 1.0, 1.5]       # multiplies the drive-time radius
@@ -25,7 +25,7 @@ FRAGILE = 0.5                            # below this share it is called fragile
 
 
 @contextmanager
-def settings(detour, speed, catchment_scale, screen_scale):
+def settings(detour, speed, catchment_scale, screen_scale):  # Temporarily overrides the config values for the duration of a `with` block, then always restores the originals.
     """Temporarily changes the settings. geo.py copied some of them when it was imported,
     so those are changed in geo as well. Everything is restored afterwards."""
     base_catchment = list(config.CATCHMENT_MINUTES)
@@ -43,11 +43,11 @@ def settings(detour, speed, catchment_scale, screen_scale):
          geo.CATCHMENT_MINUTES, config.CATCHMENT_MINUTES, config.SCREEN_RULES) = saved
 
 
-def flag_key(flag):
+def flag_key(flag):  # Identifies a flag by year, flag type and municipality, so the same flag can be recognised across runs.
     return (str(flag["year"]), flag["flag_type"], flag["municipality_no"])
 
 
-def run_sensitivity(nace_prefix=config.DEFAULT_NACE_PREFIX):
+def run_sensitivity(nace_prefix=config.DEFAULT_NACE_PREFIX):  # Runs the full analysis under every setting combination and counts how often each flag appears.
     """Returns one row per flag that appeared in at least one run, most robust first."""
     runs = 0
     seen = {}
@@ -62,12 +62,12 @@ def run_sensitivity(nace_prefix=config.DEFAULT_NACE_PREFIX):
             seen[key] = seen.get(key, 0) + 1
             info.setdefault(key, flag["entity_name"])
 
-    # In the normal setting (the middle value of each list) which flags do we actually report?
+    # In the normal setting (the middle value of each list) which flags do we actually report?  # One extra run with the normal settings, to see which flags are in the real reported result.
     with settings(1.3, 55.0, 1.0, 1.0):
         _, normal = run_analysis(nace_prefix)
     normal_keys = {flag_key(f) for f in normal}
 
-    rows = []
+    rows = []  # Builds one result row per flag: the share of runs it appeared in and a verdict (robust at 90% or more, fragile below 50%, otherwise medium).
     for key, count in seen.items():
         share = count / runs
         rows.append({
@@ -76,11 +76,11 @@ def run_sensitivity(nace_prefix=config.DEFAULT_NACE_PREFIX):
             "in_normal_setting": key in normal_keys,
             "verdict": "robust" if share >= ROBUST else ("fragile" if share < FRAGILE else "medium"),
         })
-    rows.sort(key=lambda r: (-r["share"], r["year"], r["municipality_no"]))
+    rows.sort(key=lambda r: (-r["share"], r["year"], r["municipality_no"]))  # Most robust first, with year and municipality as tie-breakers.
     return rows
 
 
-def write_csv(rows, path=None):
+def write_csv(rows, path=None):  # Saves the result rows to output/sensitivity.csv (or another path) and returns the path.
     path = path or (config.OUTPUT_DIR / "sensitivity.csv")
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8") as handle:
@@ -90,7 +90,7 @@ def write_csv(rows, path=None):
     return path
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # Runs only when the file is executed directly (python -m analysis.sensitivity): runs the analysis, prints a summary and writes the CSV.
     result = run_sensitivity()
     reported = [r for r in result if r["in_normal_setting"]]
     print(f"{result[0]['runs_total']} runs. Flags reported in the normal setting: {len(reported)}")
