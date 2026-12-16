@@ -11,7 +11,7 @@ from analysis.dominance import dominance_flags
 from data.readers import read
 
 
-def municipality_centres(establishments):
+def municipality_centres(establishments):  # Gives each municipality a centre point by averaging the lat/lon of its establishments.
     """Average position of the establishments in each municipality."""
     points = {}
     for e in establishments:
@@ -22,7 +22,7 @@ def municipality_centres(establishments):
     }
 
 
-def local_hhi(establishments, revenue, links, centrality, centres, year):
+def local_hhi(establishments, revenue, links, centrality, centres, year):  # Computes the local-market HHI for every municipality in one year, with companies merged into owner groups.
     """Local HHI per municipality for one year, with companies merged into groups.
 
     Returns {municipality: (HHI, number of establishments in the market)}.
@@ -44,7 +44,7 @@ def local_hhi(establishments, revenue, links, centrality, centres, year):
     return result
 
 
-def local_flags(local, muni_names):
+def local_flags(local, muni_names):  # Compares each year with the previous one and raises a flag where a municipality's HHI rise meets the screening rules.
     """Compares each year with the year before and flags screening hits."""
     flags = []
     years = sorted(local)
@@ -69,19 +69,20 @@ def local_flags(local, muni_names):
                 ))
     return flags
 
-def as_row(flag):
+def as_row(flag):  # Converts a Flag object into a plain dict for the output files, renaming "entity" to "municipality_no".
     """Turns a Flag into a dict with the column names used in output/ and evaluation."""
     row = dict(vars(flag))
     row["municipality_no"] = row.pop("entity")
     return row
 
 
-def run_analysis(nace_prefix=config.DEFAULT_NACE_PREFIX):
+def run_analysis(nace_prefix=config.DEFAULT_NACE_PREFIX):  # Main entry point: loads the data, runs all the screens, and returns the national overview plus the sorted flags.
     """Returns (overview, flags).
 
     overview: one row per year with national HHI, CR3 and the largest company.
     flags: local and tender flags, most severe first.
     """
+    # Load the CSV files and build lookups (revenue, company names, centrality, municipality names), keeping only the industry given by the NACE prefix.
     establishments = [e for e in read("establishments.csv") if e["nace"].startswith(nace_prefix)]
     revenue = {(a["year"], a["orgnr"]): float(a["revenue"]) for a in read("accounts.csv")}
     names = {u["orgnr"]: u["name"] for u in read("units.csv")}
@@ -91,6 +92,7 @@ def run_analysis(nace_prefix=config.DEFAULT_NACE_PREFIX):
     muni_names = {c["municipality_no"]: c["name"] for c in centrality_rows}
     years = sorted({e["year"] for e in establishments})
 
+    # National overview: for each year, sum revenue per company and compute the HHI, CR3 and the largest company.
     overview = []
     for year in years:
         # Revenue per establishment, summed per company
@@ -110,9 +112,11 @@ def run_analysis(nace_prefix=config.DEFAULT_NACE_PREFIX):
             "largest_share": round(shares[largest], 1),
         })
 
+    # Local analysis: find municipality centres, then compute the local HHI for every year.
     centres = municipality_centres(establishments)
     local = {year: local_hhi(establishments, revenue, links, centrality, centres, year) for year in years}
 
+    # Collect flags from the three screens (local increase, tenders, dominance), sort them by severity, and return the overview and the flags as dicts.
     flags = local_flags(local, muni_names) + tender_flags(read("tenders.csv"), links, muni_names)
     flags += dominance_flags(establishments, revenue, links, centrality, centres, years, names, muni_names)
     flags.sort(key=lambda f: f.severity, reverse=True)
