@@ -7,7 +7,7 @@ ROOT_DIR = Path(__file__).parent                # We set up a ROOT_DIR so that t
 INPUT_DIR = ROOT_DIR / "input"                  # This line allows the code to find the path to the input files we intend to use (the data we need)
 OUTPUT_DIR = ROOT_DIR / "output"                # This line allows the code to find the path to the output file we want to create with our results
 
-DEFAULT_NACE_PREFIX = "42.11"                   # NACE is the standard for "næringslivskode" and 42.11 is the code for road and highway building,
+DEFAULT_NACE_PREFIX = "42"                   # NACE is the standard for "næringslivskode" and 42.11 is the code for road and highway building,
                                              # -->which is what we focused on in this code-example as the synthetic data is easier to
 
 # The point of adding drive speed and detour factor is because the data only gives us latitude and longditude,
@@ -36,7 +36,7 @@ TENDER_MIN_COUNT = 15                       # We set a threshold of at least 15 
 TENDER_DELTA_HHI = 800                      # We set a much higher tender delta HHI threshold. The reason is due to tenders data being less even.
                                             # A few big tenders can create large changes to the HHI.
 
-MIN_ESTABLISHMENTS = 3      # a local market needs at least 3 establishments to be flagged
+MIN_ESTABLISHMENTS = 2      # a local market needs at least 2 establishments to be flagged
 DOMINANCE_SHARE = 50.0      # dominant = at least 50 % of the revenue ...
 DOMINANCE_LEAD = 20.0       # ... at least 20 points ahead of number two ...
 DOMINANCE_YEARS = 2         # ... for this many years in a row

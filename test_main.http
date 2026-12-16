@@ -1,9 +1,34 @@
-# Test your FastAPI endpoints
+# To test the API. Start it with: uvicorn main:app
+# Click the green arrow next to a request to run it
 
-GET http://127.0.0.1:8000/
+### Check that the API is running
+GET http://127.0.0.1:8000/health
 Accept: application/json
-###
 
-GET http://127.0.0.1:8000/hello/User
+### National HHI, CR3 and largest company per year
+GET http://127.0.0.1:8000/overview?nace=42
 Accept: application/json
-###
+
+### All flags, most serious first
+GET http://127.0.0.1:8000/flags?nace=42
+Accept: application/json
+
+### Only local flags from 2024
+GET http://127.0.0.1:8000/flags?nace=42&year=2024&flag_type=LOCAL_CONCENTRATION_INCREASE
+Accept: application/json
+
+### Ownership changes between years
+GET http://127.0.0.1:8000/events?nace=42
+Accept: application/json
+
+### Check against the planted events
+GET http://127.0.0.1:8000/evaluation?nace=42
+Accept: application/json
+
+### Read the CSV files again
+POST http://127.0.0.1:8000/reload
+Accept: application/json
+
+### Should give 422, since min_severity must be between 0 and 1
+GET http://127.0.0.1:8000/flags?min_severity=5
+Accept: application/json
