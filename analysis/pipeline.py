@@ -84,6 +84,8 @@ def run_analysis(nace_prefix=config.DEFAULT_NACE_PREFIX):  # Main entry point: l
     """
     # Load the CSV files and build lookups (revenue, company names, centrality, municipality names), keeping only the industry given by the NACE prefix.
     establishments = [e for e in read("establishments.csv") if e["nace"].startswith(nace_prefix)]
+    if not establishments:
+        return [], []
     revenue = {(a["year"], a["orgnr"]): float(a["revenue"]) for a in read("accounts.csv")}
     names = {u["orgnr"]: u["name"] for u in read("units.csv")}
     links = read("ownership.csv")
@@ -102,7 +104,9 @@ def run_analysis(nace_prefix=config.DEFAULT_NACE_PREFIX):  # Main entry point: l
             if e["year"] == year:
                 weights[e["orgnr"]] = weights.get(e["orgnr"], 0) + est_weights[e["est_id"]]
         shares = shares_from_weights(weights)
-        largest = max(shares, key=shares.get)
+        if not shares:
+            continue
+        largest = max(shares, key=lambda group: shares[group])
         overview.append({
             "year": int(year),
             "companies": len(weights),

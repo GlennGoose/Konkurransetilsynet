@@ -38,6 +38,10 @@ def clean_number(text: str) -> str:
     float(cleaned)          # raises ValueError if it is not a number
     return cleaned
 
+RANGES = {"accounts.csv": {"revenue": (0, None)},
+          "establishments.csv": {"lat": (57, 82), "lon": (3, 35), "employees": (0, None)},
+          "ownership.csv": {"share_pct": (0, 100)},
+          "tenders.csv": {"value_nok": (0, None)}}
 
 def clean_municipality(text: str) -> str:
     """'301' -> '0301'. An empty value stays empty (some tenders have no municipality)."""
@@ -77,6 +81,13 @@ def read(name: str, input_dir: Optional[Path] = None) -> List[Dict[str, str]]:
                         f"{name}, line {reader.line_num}: '{row[column]}' in column "
                         f"'{column}' is not a number"
                     ) from None
+                low, high = RANGES.get(name, {}).get(column, (None, None))
+                value = float(row[column])
+                if (low is not None and value < low) or (high is not None and value > high):
+                    raise ValueError(
+                        f"{name}, line {reader.line_num}: {value:g} in column '{column}' "
+                        f"is outside the allowed range ({low} to {high})"
+                    )
             for column in MUNICIPALITY_COLUMNS:
                 if column in row:
                     row[column] = clean_municipality(row[column])
