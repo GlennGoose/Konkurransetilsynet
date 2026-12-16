@@ -5,7 +5,7 @@ for Konkurransetilsynet. It combines public data with synthetic data, and flags 
 public tenders where concentration is rising, so a case handler knows where to look first.
  
 ## How to run
- We used python version 3.14.7
+ We used python version 3.11
 ```
 pip install -r requirements.txt
 python -m unittest discover -s tests -t .   # tests

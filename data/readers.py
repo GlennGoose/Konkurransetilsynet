@@ -71,6 +71,7 @@ def read(name: str, input_dir: Optional[Path] = None) -> List[Dict[str, str]]:
 
         number_columns = NUMBER_COLUMNS.get(name, [])
         rows = []
+        seen = set()
         for row in reader:
             row = {key: (value or "").strip() for key, value in row.items() if key is not None}
             for column in number_columns:
@@ -91,5 +92,10 @@ def read(name: str, input_dir: Optional[Path] = None) -> List[Dict[str, str]]:
             for column in MUNICIPALITY_COLUMNS:
                 if column in row:
                     row[column] = clean_municipality(row[column])
+            if name == "establishments.csv":
+                key = (row["year"], row["est_id"])
+                if key in seen:
+                    raise ValueError(f"{name}, line {reader.line_num}: duplicate establishment {key}")
+                seen.add(key)
             rows.append(row)
     return rows

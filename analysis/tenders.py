@@ -27,6 +27,8 @@ def tender_flags(tenders, links, muni_names):  # Compares each year with the pre
     years = sorted({t["year"] for t in tenders})
     flags = []
     for before_year, year in zip(years, years[1:]):
+        if int(year) - int(before_year) != 1:
+            continue
         before = tender_hhi(tenders, links, before_year)
         after = tender_hhi(tenders, links, year)
         for muni, (value, count) in after.items():

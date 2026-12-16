@@ -9,6 +9,7 @@ from analysis.ownership import group_map
 from analysis.tenders import tender_flags
 from analysis.dominance import dominance_flags
 from data.readers import read
+import warnings
 
 
 def municipality_centres(establishments):  # Gives each municipality a centre point by averaging the lat/lon of its establishments.
@@ -49,10 +50,12 @@ def local_flags(local, muni_names):  # Compares each year with the previous one 
     flags = []
     years = sorted(local)
     for before_year, year in zip(years, years[1:]):
+        if int(year) - int(before_year) != 1:
+            continue
         for muni, (after, count) in local[year].items():
-            if count < config.MIN_ESTABLISHMENTS:
-                continue          # too few establishments: the HHI says nothing about competition
-            before = local[before_year].get(muni, (0.0, 0))[0]
+            before, before_count = local[before_year].get(muni, (0.0, 0))
+            if count < config.MIN_ESTABLISHMENTS or before_count < config.MIN_ESTABLISHMENTS:
+                continue  # too few establishments in either year
             delta = after - before
             if screening_hit(after, delta):
                 flags.append(Flag(
@@ -92,6 +95,9 @@ def run_analysis(nace_prefix=config.DEFAULT_NACE_PREFIX):  # Main entry point: l
     centrality_rows = read("centrality.csv")
     centrality = {c["municipality_no"]: int(c["centrality_index"]) for c in centrality_rows}
     muni_names = {c["municipality_no"]: c["name"] for c in centrality_rows}
+    missing = {e["municipality_no"] for e in establishments} - set(centrality)
+    if missing:
+        warnings.warn(f"No centrality data for {len(missing)} municipalities; using default 500")
     years = sorted({e["year"] for e in establishments})
 
     # National overview: for each year, sum revenue per company and compute the HHI, CR3 and the largest company.
