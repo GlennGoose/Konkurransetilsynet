@@ -4,3 +4,4 @@ streamlit
 requests
 pytest
 httpx
+pandas

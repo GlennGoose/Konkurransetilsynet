@@ -3,6 +3,8 @@
 It doesn't calculate anything itself, it only shows what the API returns.
 Start the API first in another terminal: uvicorn main:app --reload
 Then run: streamlit run streamlit_app/app.py """
+from pathlib import Path
+
 import pandas as pd
 import requests
 import streamlit as st
@@ -40,6 +42,7 @@ st.title("Market concentration in road construction")
 
 # Choices in the sidebar for the app. 42 includes both 42.11 and 42.99
 nace = st.sidebar.selectbox("NACE", ["42", "42.11", "42.99"])
+MIN_DELTA = st.sidebar.slider("Minimum HHI increase", 0, 1000, 0)
 
 # Key figures for the latest year
 overview = get("/overview", {"nace": nace})
@@ -64,7 +67,7 @@ flags = get("/flags", {"nace": nace})
 st.subheader("Flags")
 if flags:
     table = pd.DataFrame(flags)
-    table = table[table["delta"] >= min_delta]
+    table = table[table["delta"] >= MIN_DELTA]
     columns = ["year", "flag_type", "municipality_no", "entity_name",
                "hhi_before", "hhi_after", "delta", "severity"]
     st.dataframe(table[[c for c in columns if c in table.columns]], use_container_width=True)
