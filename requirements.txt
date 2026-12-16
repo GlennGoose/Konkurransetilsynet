@@ -1,7 +1,7 @@
-fastapi
-uvicorn
-streamlit
-requests
-pytest
-httpx
-pandas
+fastapi==0.165.0
+httpx==0.29.0
+pandas==3.1.2
+pytest==9.2.0
+requests==2.34.2
+streamlit==1.68.0
+uvicorn==0.56.0

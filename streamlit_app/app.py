@@ -67,10 +67,10 @@ flags = get("/flags", {"nace": nace})
 st.subheader("Flags")
 if flags:
     table = pd.DataFrame(flags)
-    table = table[table["delta"] >= MIN_DELTA]
+    table = table[(table["flag_type"] == "PERSISTENT_DOMINANCE") | (table["delta"] >= MIN_DELTA)]
     columns = ["year", "flag_type", "municipality_no", "entity_name",
                "hhi_before", "hhi_after", "delta", "severity"]
-    st.dataframe(table[[c for c in columns if c in table.columns]], use_container_width=True)
+    st.dataframe(table[[c for c in columns if c in table.columns]], width = "stretch")
 else:
     st.write("No flags.")
 
@@ -78,7 +78,7 @@ else:
 events = get("/events", {"nace": nace})
 st.subheader("Events")
 if events:
-    st.dataframe(pd.DataFrame(events), use_container_width=True)
+    st.dataframe(pd.DataFrame(events), width= "stretch")
 else:
     st.write("No events.")
 
