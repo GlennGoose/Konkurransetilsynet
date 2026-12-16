@@ -1,3 +1,4 @@
+from __future__ import annotations
 import math  # Standard library: sin, cos, sqrt, atan2, radians
 from config import DETOUR_FACTOR, DRIVE_SPEED_KMH, CATCHMENT_MINUTES  # Your settings: road-vs-straight-line factor, average speed, and the centrality-to-radius table
 
