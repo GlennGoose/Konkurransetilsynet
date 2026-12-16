@@ -162,3 +162,4 @@ Two of them are examples we looked into:
 - NACE codes are self-reported. Q-STAR Energy, a staffing agency, is registered as civil engineering.
 - A minimum of 3 establishments per market hid a merger from two companies to one in Klepp.
   We lowered it to 2, since that is the most serious kind of case.
+
