@@ -1,20 +1,11 @@
 """Market weights and local markets based on drive time."""  # Module docstring: builds revenue weights per establishment and defines local markets
 from __future__ import annotations  # Lets type hints be evaluated lazily, which allows the `Dict[str, str] | None` syntax further down on older Python versions
 
-from dataclasses import dataclass  # Auto-generates __init__ etc. for simple data classes
 from statistics import median  # Used for the fallback revenue per employee
 from typing import Dict, List, Tuple  # Type hints only
 
 from analysis.concentration import hhi, shares_from_weights  # Share and HHI calculations from the concentration file
 from analysis.geo import estimate_drive_time_minutes, get_catchment_minutes, haversine_distance  # Distance, drive time and radius helpers from the geo file
-
-
-@dataclass
-class Weighted:  # Container that bundles an establishment with its owner group and weight
-    """An establishment together with its group and weight (used by changes.py)."""
-    est: object  # The establishment record
-    group: str  # Owner group (this is what `before.group != after.group` compared in the events file)
-    weight: float  # Its revenue weight
 
 
 def company_revenue(revenue, year, orgnr):  # Looks up a company's revenue, whatever format the key was stored in

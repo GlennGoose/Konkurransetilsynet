@@ -49,7 +49,7 @@ overview = get("/overview", {"nace": nace})
 if overview:
     df = pd.DataFrame(overview)
     # As text, so the chart shows 2023 instead of 2,023.0
-    df["year"] = df["year"].astype(str)
+    df["year"] = df["year"].astype(str) # text, so the axis shows 2025 and not 2,025
     latest = df.iloc[-1]
     col1, col2, col3 = st.columns(3)
     col1.metric("HHI " + str(latest["year"]), int(latest["hhi"]))
@@ -58,7 +58,6 @@ if overview:
     col3.caption(f'{latest["largest_share"]} % market share')
 
     st.subheader("National HHI per year")
-    df["year"] = df["year"].astype(str)  # text, so the axis shows 2025 and not 2,025
     st.line_chart(df.set_index("year")["hhi"])
     st.caption("Below 1,000 the market is generally regarded as unconcentrated (EU merger guidelines).")
 
@@ -68,14 +67,17 @@ st.subheader("Flags")
 if flags:
     table = pd.DataFrame(flags)
     table = table[(table["flag_type"] == "PERSISTENT_DOMINANCE") | (table["delta"] >= MIN_DELTA)]
+    robustness = load_robustness()
+    if robustness is not None:
+        table = table.merge(robustness, on=KEY, how="left")
     columns = ["year", "flag_type", "municipality_no", "entity_name",
-               "hhi_before", "hhi_after", "delta", "severity"]
+               "hhi_before", "hhi_after", "delta", "severity", "robustness"]
     st.dataframe(table[[c for c in columns if c in table.columns]], width = "stretch")
 else:
     st.write("No flags.")
 
 # Ownership changes between years, so you can see what might be behind a flag
-events = get("/events", {"nace": nace})
+events = get("/events")
 st.subheader("Events")
 if events:
     st.dataframe(pd.DataFrame(events), width= "stretch")

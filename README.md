@@ -129,7 +129,7 @@ Data: `establishments.csv`, `accounts.csv`
  
 `evaluation.py` counts how many planted events are found and how many decoys are wrongly flagged.
  
-Result: all three planted events found, none of the four decoys flagged.
+Result: all three planted events found, none of the four checks flagged.
  
 ## Results on real data
  

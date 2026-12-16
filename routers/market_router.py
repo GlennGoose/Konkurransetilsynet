@@ -40,9 +40,9 @@ def flags(nace: str = config.DEFAULT_NACE_PREFIX, year: Optional[int] = None,
 
 
 @router.get("/events")
-def events(nace: str = config.DEFAULT_NACE_PREFIX) -> List[dict]:
+def events()-> List[dict]:
     """Companies that entered, left or changed owner between two years."""
-    return _guard(lambda: service.events(nace))
+    return _guard(lambda: service.events())
 
 
 @router.get("/evaluation")

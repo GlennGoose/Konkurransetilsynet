@@ -1,7 +1,6 @@
 """Dataclasses that describe the input data. All csv files are mapped to these"""
-from dataclasses import dataclass, field            # Dataclass is a built-in shortcut, so we dont have to write an __init__ codeblock with a bunch of lines
-                                                    # Field is needed for lists and dictionaries as a default value. a [] list would clutter and mix values for all [] lists.
-from typing import Dict, List                       # Importing Dict and List from typing allows us to use these functions on older versions of python as well.
+from dataclasses import dataclass                   # Dataclass is a built-in shortcut, so we dont have to write an __init__ codeblock with a bunch of linespython -m unittest discover -s tests -t .
+
 
 # frozen=True means an object can't be changed after it is created.
 
@@ -53,15 +52,3 @@ class Tender:
     municipality_no: str
     value_nok:float
     winner_orgnr: str
-
-@dataclass
-class Dataset:
-    """All the input data together in one place, filled in by data/loaders.py."""
-    units: List[LegalUnit] = field(default_factory=list)
-    establishments: List[Establishment] = field(default_factory=list)
-    accounts: List[Accounts] = field(default_factory=list)
-    ownership: List[OwnershipLink] = field(default_factory=list)
-    tenders: List[Tender] = field(default_factory=list)
-    centrality: Dict[str, float] = field(default_factory=dict)
-    municipality_no: Dict[str, str] = field(default_factory=dict)
-    municipality_names: Dict[str, str] = field(default_factory=dict)

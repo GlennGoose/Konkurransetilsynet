@@ -31,7 +31,7 @@ class MarketService:
             rows = [f for f in rows if f["flag_type"] == flag_type]
         return [f for f in rows if f.get("severity", 0) >= min_severity]
 
-    def events(self, nace=config.DEFAULT_NACE_PREFIX):
+    def events(self):
         """Companies that changed owner group from one year to the next.
          Entry and exit aren't shown, because Brreg only gives today's establishments,
         so the same ones are used every year. Ownership changes are the events we have."""
