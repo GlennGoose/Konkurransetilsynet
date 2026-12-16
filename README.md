@@ -145,8 +145,8 @@ Two of them are examples we looked into:
  
 | Year | Market | Flag | Real or false | Why |
 |---|---|---|---|---|
-| 2023–2025 | National (42.99) | High concentration | False | Q-STAR Energy is a staffing agency registered under NACE 42.990 in Brreg. Its revenue makes it look like the largest company (30 %), which inflates HHI. NACE codes are self-reported and not always correct. |
-| [year] | [municipality] | LOCAL_CONCENTRATION_INCREASE | Real | [what changed and how it was confirmed] |
+| 2025 | Nittedal | PERSISTENT_DOMINANCE | Likely false | One group holds more than 50 % of revenue, but only a few companies pass the 15-employee filter, so smaller competitors are missing from the data. The flag is fragile in the sensitivity analysis. |
+| 2024 | Klepp | LOCAL_CONCENTRATION_INCREASE | Real | Local HHI rose from 5 173 to 10 000. A synthetic takeover of Harveland Asfaltering merged the last two companies in the market into one group, which is the planted event in `ground_truth.csv`. The flag was confirmed by `evaluation.py` and by the ownership change shown under Events. |
  
 ## Limitations and reflection
  
@@ -178,7 +178,7 @@ The model is a screening tool. It doesn't prove that competition is harmed, but 
 
 
 ## Data
-Most of our data comes from Doffin, Enhetsregisteret and Regnskapsregisteret, with only [ownership.csv] and [tenders.csv] being synthetic.
+Most of our data comes from Doffin, Enhetsregisteret and Regnskapsregisteret, with only [ownership.csv] being fully synthetic and [tenders.csv] being partially synthetic.
 
 
 The model uses these data:
@@ -215,13 +215,13 @@ All thresholds are set in `config.py`. They are judgement calls, so we tested th
 |---|---|---|
 | Detour factor | 1.3 | Roads are about 30% longer than the straight line, so straight-line distance is multiplied by 1.3 |
 | Drive speed | 55 km/h | Average speed used to turn distance into drive time |
-| Catchment radius | [values from CATCHMENT_MINUTES] min, 45 min fallback | Defines the local market around a municipality, based on its centrality score. Less central municipalities fall back to 45 minutes |
+| Catchment radius | 10/20/30/45 min, 45 min fallback | Defines the local market around a municipality, based on its centrality score. Less central municipalities fall back to 45 minutes |
 | Missing centrality | 500 | Default score if a municipality has no centrality data |
-| Control threshold | [CONTROL_THRESHOLD_PCT]% | A stake above this counts as control, and the owner's group includes the company |
-| Min. establishments | [MIN_ESTABLISHMENTS] | Markets with fewer establishments are skipped, since the HHI says little about competition |
-| Screening rules | [SCREEN_RULES] | A local market is flagged if the HHI level and the HHI increase both pass a rule |
-| Dominance | [DOMINANCE_SHARE]% share, [DOMINANCE_LEAD] points lead, [DOMINANCE_YEARS] years | One group must hold this share and lead over number two for this many years in a row |
-| Tenders | min. [TENDER_MIN_COUNT] tenders, HHI rise of [TENDER_DELTA_HHI] | A buyer municipality is flagged if tender HHI rises by this much |
+| Control threshold | 50% | A stake above this counts as control, and the owner's group includes the company |
+| Min. establishments | 2 | Markets with fewer establishments are skipped, since the HHI says little about competition |
+| Screening rules | (2000,150) and (1000,250)| A local market is flagged if the HHI level and the HHI increase both pass a rule |
+| Dominance | 50% share, 20 points lead, 2 years | One group must hold this share and lead over number two for this many years in a row |
+| Tenders | min. 15 tenders, HHI rise of 800 | A buyer municipality is flagged if tender HHI rises by this much |
 | Severity | HHI rise capped at 800, HHI level capped at 4 000 | Used only to rank flags from 0 to 1 |
 
 

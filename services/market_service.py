@@ -4,6 +4,7 @@ from analysis.ownership import group_map
 from analysis.pipeline import read, run_analysis
 from evaluation import evaluate
 
+VALID_NACE = ("42", "42.11", "42.99")
 
 class MarketService:
     def __init__(self):
@@ -11,7 +12,8 @@ class MarketService:
         self._cache = {}
 
     def _result(self, nace):
-        """Runs the analysis the first time a NACE prefix is asked for, then reuses it."""
+        if nace not in VALID_NACE:
+            raise ValueError(f"nace must be one of {', '.join(VALID_NACE)}")
         if nace not in self._cache:
             self._cache[nace] = run_analysis(nace)
         return self._cache[nace]
@@ -61,9 +63,6 @@ class MarketService:
         _, flags = self._result(nace)
         return evaluate([(f["year"], f["flag_type"], f["municipality_no"]) for f in flags])
 
-    def reload(self, regenerate_synthetic=False):
+    def reload(self):
         """Forgets the saved results, so new data in input/ is read next time."""
-        if regenerate_synthetic:
-            from data.synthetic import generate
-            generate()
         self._cache.clear()

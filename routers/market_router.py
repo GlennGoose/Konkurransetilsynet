@@ -19,7 +19,7 @@ def _guard(call):
     try:
         return call()
     except FileNotFoundError as err:
-        raise HTTPException(status_code=404, detail=f"Missing input file: {err.filename}")
+        raise HTTPException(status_code=404, detail=str(err))
     except ValueError as err:
         raise HTTPException(status_code=422, detail=str(err))
 
@@ -52,7 +52,7 @@ def evaluation(nace: str = config.DEFAULT_NACE_PREFIX) -> dict:
 
 
 @router.post("/reload")
-def reload(regenerate_synthetic: bool = False) -> dict:
-    """Re-read the CSV files (and optionally regenerate the synthetic data)."""
-    service.reload(regenerate_synthetic)
+def reload() -> dict:
+    """Re-read the CSV files."""
+    service.reload()
     return {"status": "reloaded"}
