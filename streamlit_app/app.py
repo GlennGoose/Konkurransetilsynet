@@ -1,4 +1,8 @@
-"""Dashboard for the market monitor. Start the API first: uvicorn main:app --reload"""
+"""Dashboard for the market monitor.
+
+It doesn't calculate anything itself, it only shows what the API returns.
+Start the API first in another terminal: uvicorn main:app --reload
+Then run: streamlit run streamlit_app/app.py """
 from pathlib import Path
 
 import pandas as pd
@@ -12,7 +16,9 @@ KEY = ["year", "flag_type", "municipality_no"]
 
 
 def get(path, params=None):
-    """Calls the API and returns the JSON, or None if it fails."""
+    """Calls the API and returns the JSON.
+    If the API isn't running or returns an error, we show a red message
+    and return None."""
     try:
         response = requests.get(API + path, params=params, timeout=30)
         response.raise_for_status()
@@ -34,61 +40,51 @@ def load_robustness():
 st.set_page_config(page_title="Anomaly Finderz", layout="wide")
 st.title("Market concentration in road construction")
 
+# Choices in the sidebar for the app. 42 includes both 42.11 and 42.99
 nace = st.sidebar.selectbox("NACE", ["42", "42.11", "42.99"])
+MIN_DELTA = st.sidebar.slider("Minimum HHI increase", 0, 1000, 0)
 
-# Key figures
+# Key figures for the latest year
 overview = get("/overview", {"nace": nace})
 if overview:
     df = pd.DataFrame(overview)
+    # As text, so the chart shows 2023 instead of 2,023.0
+    df["year"] = df["year"].astype(str) # text, so the axis shows 2025 and not 2,025
     latest = df.iloc[-1]
     col1, col2, col3 = st.columns(3)
     col1.metric("HHI " + str(latest["year"]), int(latest["hhi"]))
     col2.metric("CR3", f'{latest["cr3"]} %')
-    col3.metric("Largest company", latest["largest"], f'{latest["largest_share"]} %')
+    col3.metric("Largest company", latest["largest"])
+    col3.caption(f'{latest["largest_share"]} % market share')
 
     st.subheader("National HHI per year")
-    df["year"] = df["year"].astype(str)  # text, so the axis shows 2025 and not 2,025
     st.line_chart(df.set_index("year")["hhi"])
     st.caption("Below 1,000 the market is generally regarded as unconcentrated (EU merger guidelines).")
 
-# Flags. All flags are fetched once and filtered here, so the filters below always work.
+# Flags, most serious first. The slider hides the small increases
 flags = get("/flags", {"nace": nace})
 st.subheader("Flags")
 if flags:
     table = pd.DataFrame(flags)
-    table["municipality_no"] = table["municipality_no"].fillna("").astype(str)
-
-    types = sorted(table["flag_type"].unique())
-    chosen = st.sidebar.multiselect("Flag type", types, default=types)
-    min_delta = st.sidebar.slider("Minimum HHI increase", 0, 1000, 0, step=50)
-    st.sidebar.caption("The slider applies to the increase flags. Dominance flags have no increase and are always shown.")
-
-    shown = table[table["flag_type"].isin(chosen)]
-    is_dominance = shown["flag_type"] == DOMINANCE
-    shown = shown[is_dominance | (shown["delta"] >= min_delta)]
-
-    # How many of 81 settings (distance, speed, catchment, thresholds) also give this flag
+    table = table[(table["flag_type"] == "PERSISTENT_DOMINANCE") | (table["delta"] >= MIN_DELTA)]
     robustness = load_robustness()
     if robustness is not None:
-        shown = shown.merge(robustness, how="left", on=KEY)
-        shown["robustness"] = shown["robustness"].fillna("not tested")
-
-    st.caption(f"{len(shown)} of {len(table)} flags shown")
-    columns = ["year", "flag_type", "municipality_no", "entity_name", "explanation",
+        table = table.merge(robustness, on=KEY, how="left")
+    columns = ["year", "flag_type", "municipality_no", "entity_name",
                "hhi_before", "hhi_after", "delta", "severity", "robustness"]
-    st.dataframe(shown[[c for c in columns if c in shown.columns]], use_container_width=True)
-
-    with st.expander("Why was each flag raised? (evidence)"):
-        for _, row in shown.iterrows():
-            st.markdown(f"**{row['year']} · {row['entity_name']} · {row['flag_type']}**  \n{row['explanation']}")
-            for line in row.get("evidence") or []:
-                st.markdown(f"- {line}")
-    if robustness is None:
-        st.info("No robustness column yet. Run: python -m analysis.sensitivity")
+    st.dataframe(table[[c for c in columns if c in table.columns]], width = "stretch")
 else:
     st.write("No flags.")
 
-# Check against ground truth
+# Ownership changes between years, so you can see what might be behind a flag
+events = get("/events")
+st.subheader("Events")
+if events:
+    st.dataframe(pd.DataFrame(events), width= "stretch")
+else:
+    st.write("No events.")
+
+# Only meaningful for the synthetic data, since real data has no answer key
 st.subheader("Check against ground truth")
 evaluation = get("/evaluation", {"nace": nace})
 if evaluation:

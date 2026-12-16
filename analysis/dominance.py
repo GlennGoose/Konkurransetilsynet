@@ -64,34 +64,37 @@ def leaders_by_year(establishments, revenue, links, centrality, centres, years):
     return result
 
 
-def dominance_flags(establishments, revenue, links, centrality, centres, years, names, muni_names):  # Main function: turns the yearly leader data into flags
+def dominance_flags(establishments, revenue, links, centrality, centres, years, names, muni_names):
     """Flags local markets where the same group has been dominant for DOMINANCE_YEARS years in a row."""
-    leaders = leaders_by_year(establishments, revenue, links, centrality, centres, years)  # Step 1: compute leaders for all years
+    leaders = leaders_by_year(establishments, revenue, links, centrality, centres, years)  # Step 1: leaders for all years
     needed = config.DOMINANCE_YEARS  # How many consecutive years are required
     flags = []
     for i, year in enumerate(years):
         if i + 1 < needed:  # Not enough earlier years yet to form a full window
             continue
-        window = years[i + 1 - needed: i + 1]  # The last `needed` years ending at this year (a rolling window)
-        for muni, (leader, share, lead, level) in leaders[year].items():  # Take each market's leader in the current year
-            same_leader_all_years = all(  # True only if, in every year of the window, the same group led and met the dominance test
-                muni in leaders[y] and leaders[y][muni][0] == leader and is_dominant(leaders[y][muni][1], leaders[y][muni][2])
+        window = years[i + 1 - needed: i + 1]  # The last `needed` years ending at this year
+        if [int(y) for y in window] != list(range(int(window[0]), int(window[0]) + needed)):
+            continue  # the years in the window are not consecutive
+        for muni, (leader, share, lead, level) in leaders[year].items():  # Each market's leader this year
+            same_leader_all_years = all(  # Same group led and met the dominance test in every year of the window
+                muni in leaders[y] and leaders[y][muni][0] == leader
+                and is_dominant(leaders[y][muni][1], leaders[y][muni][2])
                 for y in window
             )
             if not same_leader_all_years:
                 continue
             company = names.get(leader, leader)  # Readable name for the leader
-            flags.append(Flag(  # Create one flag for this market and year
+            flags.append(Flag(
                 year=int(year),
                 flag_type=DOMINANCE,
                 entity=muni,
                 entity_name=muni_names.get(muni, muni),
-                severity=round(share / 100.0, 2),  # Share as a 0-1 score: higher share means more severe
-                hhi_before=round(level),  # HHI is the same before and after, since this is a level screen and not a merger test
+                severity=round(share / 100.0, 2),  # Share as a 0-1 score
+                hhi_before=round(level),  # Level screen, so before and after are the same
                 hhi_after=round(level),
-                delta=0,  # No change in HHI, for the same reason
+                delta=0,
                 explanation=(f"{company} holds {share:.0f}% of the local market, {lead:.0f} points "
                              f"ahead of number two, for {needed} years in a row"),
-                evidence=[f"{y}: {leaders[y][muni][1]:.0f}% share" for y in window],  # One line per year in the window, showing the leader's share
+                evidence=[f"{y}: {leaders[y][muni][1]:.0f}% share" for y in window],
             ))
     return flags

@@ -24,7 +24,10 @@ def estimate_drive_time_minutes(distance_km: float) -> float:  # Rough drive tim
 
 # Looks up the maximum driving-time market radius (in minutes)
 # based on the municipality's SSB centrality score.
-def get_catchment_minutes(centrality_index: int) -> float:  # Gives the drive-time radius that defines the local market for a municipality
+def get_catchment_minutes(centrality_index: int | None) -> float:  # Gives the drive-time radius that defines the local market for a municipality
+    if centrality_index is None:
+        centrality_index = 500
+    # Gives the drive-time radius that defines the local market for a municipality
     for threshold, minutes in CATCHMENT_MINUTES:  # CATCHMENT_MINUTES is a list of (threshold, minutes) pairs, checked in order
         if centrality_index >= threshold:  # The first threshold the municipality reaches decides the radius
             return float(minutes)
