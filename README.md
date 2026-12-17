@@ -6,25 +6,30 @@ public tenders where concentration is rising, so a case handler knows where to l
  
 ## How to run
 
-Tested with Python 3.9 and 3.11.
+Tested with Python 3.14. The packages in `requirements.txt` need Python 3.11 or newer.
+
+**1. Set up a virtual environment** (once, in the project folder):
 
 ```
-If the play button doesn't work. Open the terminal on the left hand side or ctrl+´ and paste the script:
-
+python3 -m venv .venv
+source .venv/bin/activate        # on Windows: .venv\Scripts\activate
+python -m pip install --upgrade pip
 pip install -r requirements.txt
+```
+
+In PyCharm, choose the interpreter `.venv` under "No interpreter" in the bottom right corner
+and let it install the packages.
+
+**2. Run the project.** If the play button doesn't work, open the terminal (View > Tool Windows >
+Terminal, or Ctrl+´) and paste the commands one at a time:
+
+```
 python -m unittest discover -s tests -t .   # tests
 python cli.py --nace 42                     # analysis in the terminal
 python evaluation.py                        # check against the planted events
+python -m analysis.sensitivity              # how robust the flags are (about 7 seconds)
 uvicorn main:app --reload                   # API, open http://127.0.0.1:8000/docs
-streamlit run streamlit_app/app.py          # dashboard (the API must be running) and runs in a seperate terminal
-```
-
-The input data is already in `input/`. To fetch it again:
-
-```
-python data/fetch_brreg.py
-python data/fetch_accounts.py
-python data/synthetic.py
+streamlit run streamlit_app/app.py          # dashboard, in a separate terminal (the API must be running)
 ```
 
 ## What is delivered and how to check it
