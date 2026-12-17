@@ -72,7 +72,7 @@ if flags:
         table = table.merge(robustness, on=KEY, how="left")
     columns = ["year", "flag_type", "municipality_no", "entity_name",
                "hhi_before", "hhi_after", "delta", "severity", "robustness"]
-    st.dataframe(table[[c for c in columns if c in table.columns]], width = "stretch")
+    st.dataframe(table[[c for c in columns if c in table.columns]], width="stretch")
 else:
     st.write("No flags.")
 
@@ -80,7 +80,7 @@ else:
 events = get("/events")
 st.subheader("Events")
 if events:
-    st.dataframe(pd.DataFrame(events), width= "stretch")
+    st.dataframe(pd.DataFrame(events), width="stretch")
 else:
     st.write("No events.")
 

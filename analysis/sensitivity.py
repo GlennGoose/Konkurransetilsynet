@@ -63,7 +63,7 @@ def run_sensitivity(nace_prefix=config.DEFAULT_NACE_PREFIX):  # Runs the full an
             info.setdefault(key, flag["entity_name"])
 
     # In the normal setting (the middle value of each list) which flags do we actually report?  # One extra run with the normal settings, to see which flags are in the real reported result.
-    with settings(1.3, 55.0, 1.0, 1.0):
+    with settings(config.DETOUR_FACTOR, config.DRIVE_SPEED_KMH, 1.0, 1.0):
         _, normal = run_analysis(nace_prefix)
     normal_keys = {flag_key(f) for f in normal}
 

@@ -2,7 +2,7 @@
 
 ## Vision
 A screening tool that helps case handlers at Konkurransetilsynet find local road
-construction markets where competition may be getting weaker, so they know where to look first.
+construction markets where competition may be getting weaker, so they know where to look.
 
 ## User stories
 

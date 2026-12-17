@@ -40,3 +40,7 @@ MIN_ESTABLISHMENTS = 2      # a local market needs at least 2 establishments to 
 DOMINANCE_SHARE = 50.0      # dominant = at least 50 % of the revenue ...
 DOMINANCE_LEAD = 20.0       # ... at least 20 points ahead of number two ...
 DOMINANCE_YEARS = 2         # ... for this many years in a row
+
+# How severity is scaled from 0 to 1: an HHI increase of 800 or a level of 4000 counts as maximum
+SEVERITY_DELTA_CAP = 800
+SEVERITY_LEVEL_CAP = 4000

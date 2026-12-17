@@ -31,5 +31,5 @@ def screening_hit(hhi_after: float, delta: float) -> bool:  # Decides whether a 
 
 
 def severity(hhi_after: float, delta: float) -> float:  # Turns the numbers into a 0-1 ranking score
-    return round(0.5 * min(delta / 800.0, 1.0) + 0.5 * min(hhi_after / 4000.0, 1.0), 2)
+    return round(0.5 * min(delta / config.SEVERITY_DELTA_CAP, 1.0) + 0.5 * min(hhi_after / config.SEVERITY_LEVEL_CAP, 1.0), 2)
     # Half the score comes from the HHI change, capped at 1 when delta reaches 800. The other half comes from the HHI level, capped at 1 when HHI reaches 4 000. min(..., 1.0) stops very large values from pushing the score above 1. The result is rounded to 2 decimals
