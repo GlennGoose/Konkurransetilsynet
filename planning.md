@@ -35,7 +35,7 @@ Acceptance criteria:
 - Bodø (2024) is flagged, Bergen is not
 
 ## Definition of Done
-- All 32 unit tests pass
+- All 47 unit tests pass
 - evaluation.py finds 3 of 3 planted events and flags 0 of 4 decoys
 - Bad input gives a clear error message instead of a crash
 - The code is reviewed and commented by another group member
