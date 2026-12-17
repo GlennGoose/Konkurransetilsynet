@@ -7,8 +7,8 @@ ROOT_DIR = Path(__file__).parent                # We set up a ROOT_DIR so that t
 INPUT_DIR = ROOT_DIR / "input"                  # This line allows the code to find the path to the input files we intend to use (the data we need)
 OUTPUT_DIR = ROOT_DIR / "output"                # This line allows the code to find the path to the output file we want to create with our results
 
-DEFAULT_NACE_PREFIX = "42"                   # NACE is the standard for "næringslivskode" and 42.11 is the code for road and highway building,
-                                             # -->which is what we focused on in this code-example as the synthetic data is easier to
+DEFAULT_NACE_PREFIX = "42"                   # NACE is the standard industry code ("næringskode"). "42" covers civil engineering, incl. 42.11 road building
+                                             # -->and 42.99 other civil engineering, which is what we focused on, as road contractors are registered under both codes.
 
 # The point of adding drive speed and detour factor is because the data only gives us latitude and longditude,
 # so we wish to convert aerial distance to real driving time and distance.
