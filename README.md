@@ -9,12 +9,14 @@ public tenders where concentration is rising, so a case handler knows where to l
 Tested with Python 3.9 and 3.11.
 
 ```
+If the play button doesn't work. Open the terminal on the left hand side or ctrl+´ and paste the script:
+
 pip install -r requirements.txt
 python -m unittest discover -s tests -t .   # tests
 python cli.py --nace 42                     # analysis in the terminal
 python evaluation.py                        # check against the planted events
 uvicorn main:app --reload                   # API, open http://127.0.0.1:8000/docs
-streamlit run streamlit_app/app.py          # dashboard (the API must be running)
+streamlit run streamlit_app/app.py          # dashboard (the API must be running) and runs in a seperate terminal
 ```
 
 The input data is already in `input/`. To fetch it again:
