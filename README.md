@@ -1,4 +1,4 @@
-# Market monitor
+# AnomalyFinderz
  
 A tool that monitors market concentration in Norwegian road construction (NACE 42.11 and 42.99)
 for Konkurransetilsynet. It combines public data with synthetic data, and flags local markets and
