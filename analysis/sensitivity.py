@@ -83,6 +83,8 @@ def run_sensitivity(nace_prefix=config.DEFAULT_NACE_PREFIX):  # Runs the full an
 def write_csv(rows, path=None):  # Saves the result rows to output/sensitivity.csv (or another path) and returns the path.
     path = path or (config.OUTPUT_DIR / "sensitivity.csv")
     path.parent.mkdir(parents=True, exist_ok=True)
+    if not rows:
+        return path
     with open(path, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
         writer.writeheader()
@@ -93,7 +95,8 @@ def write_csv(rows, path=None):  # Saves the result rows to output/sensitivity.c
 if __name__ == "__main__":  # Runs only when the file is executed directly (python -m analysis.sensitivity): runs the analysis, prints a summary and writes the CSV.
     result = run_sensitivity()
     reported = [r for r in result if r["in_normal_setting"]]
-    print(f"{result[0]['runs_total']} runs. Flags reported in the normal setting: {len(reported)}")
+    runs_total = len(DETOUR_FACTORS) * len(SPEEDS_KMH) * len(CATCHMENT_SCALES) * len(SCREEN_SCALES)  # 3 * 3 * 3 * 3 = 81 runs, also correct when no flags exist
+    print(f"{runs_total} runs. Flags reported in the normal setting: {len(reported)}")  # same output as before
     for verdict in ("robust", "medium", "fragile"):
         count = sum(1 for r in reported if r["verdict"] == verdict)
         print(f"  {verdict:8s} {count}")

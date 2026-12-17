@@ -72,6 +72,7 @@ def read(name: str, input_dir: Optional[Path] = None) -> List[Dict[str, str]]:
         number_columns = NUMBER_COLUMNS.get(name, [])
         rows = []
         seen = set()
+        shares = {}  # total ownership share per company and year, for the 100 % check
         for row in reader:
             row = {key: (value or "").strip() for key, value in row.items() if key is not None}
             for column in number_columns:
@@ -97,5 +98,10 @@ def read(name: str, input_dir: Optional[Path] = None) -> List[Dict[str, str]]:
                 if key in seen:
                     raise ValueError(f"{name}, line {reader.line_num}: duplicate establishment {key}")
                 seen.add(key)
+            if name == "ownership.csv":  # owners of one company cannot hold more than 100 %
+                key = (row["year"], row["owned_orgnr"])
+                shares[key] = shares.get(key, 0.0) + float(row["share_pct"])
+                if shares[key] > 100:
+                    raise ValueError(f"{name}, line {reader.line_num}: shares in {key[1]} add up to more than 100 %")
             rows.append(row)
     return rows

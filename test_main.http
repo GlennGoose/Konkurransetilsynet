@@ -17,8 +17,8 @@ Accept: application/json
 GET http://127.0.0.1:8000/flags?nace=42&year=2024&flag_type=LOCAL_CONCENTRATION_INCREASE
 Accept: application/json
 
-### Ownership changes between years
-GET http://127.0.0.1:8000/events?nace=42
+### Ownership changes between years (no nace parameter)
+GET http://127.0.0.1:8000/events
 Accept: application/json
 
 ### Check against the planted events

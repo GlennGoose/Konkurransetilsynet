@@ -80,12 +80,15 @@ else:
 events = get("/events")
 st.subheader("Events")
 if events:
-    st.dataframe(pd.DataFrame(events), width= "stretch")
+    st.dataframe(pd.DataFrame(events), width="stretch")
 else:
     st.write("No events.")
 
 # Only meaningful for the synthetic data, since real data has no answer key
 st.subheader("Check against ground truth")
-evaluation = get("/evaluation", {"nace": nace})
-if evaluation:
-    st.text(evaluation["text"])
+if nace == "42.99":
+    st.caption("The planted events are in NACE 42.11 companies, so this check applies to NACE 42 and 42.11.")
+else:
+    evaluation = get("/evaluation", {"nace": nace})
+    if evaluation:
+        st.text(evaluation["text"])
