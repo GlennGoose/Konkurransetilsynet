@@ -5,7 +5,9 @@ for Konkurransetilsynet. It combines public data with synthetic data, and flags 
 public tenders where concentration is rising, so a case handler knows where to look first.
  
 ## How to run
- We used python version 3.11
+
+Tested with Python 3.9 and 3.11.
+
 ```
 pip install -r requirements.txt
 python -m unittest discover -s tests -t .   # tests
@@ -14,8 +16,25 @@ python evaluation.py                        # check against the planted events
 uvicorn main:app --reload                   # API, open http://127.0.0.1:8000/docs
 streamlit run streamlit_app/app.py          # dashboard (the API must be running)
 ```
- 
+
 The input data is already in `input/`. To fetch it again:
+
+```
+python data/fetch_brreg.py
+python data/fetch_accounts.py
+python data/synthetic.py
+```
+
+## What is delivered and how to check it
+
+| User story | Flag | How to check |
+|---|---|---|
+| 1. Rising concentration | LOCAL_CONCENTRATION_INCREASE | `python evaluation.py` finds Klepp 2024 and Inderøy 2025 |
+| 2. Persistent dominance | PERSISTENT_DOMINANCE | Klepp 2025 in the dashboard: one group with 100 % for two years |
+| 3. Concentrated tenders | TENDER_CONCENTRATION_INCREASE | Bodø 2024 in the dashboard and in `python evaluation.py` |
+
+ 
+
  
 ```
 python data/fetch_brreg.py
@@ -111,12 +130,7 @@ Data: `ownership.csv`, `units.csv`
 Is the value of public road contracts in a municipality won by one group more and more over time?
  
 Data: `tenders.csv`, `ownership.csv`
- 
-### 4. Missing accounts
- 
-How many companies lack accounts, and how much does the estimated revenue affect the market shares?
- 
-Data: `establishments.csv`, `accounts.csv`
+
  
 ## Testing with planted events
  
@@ -179,6 +193,9 @@ The model is a screening tool. It doesn't prove that competition is harmed, but 
 
 ## Data
 Most of our data comes from Doffin, Enhetsregisteret and Regnskapsregisteret, with only [ownership.csv] being fully synthetic and [tenders.csv] being partially synthetic.
+
+Between 3 and 5 of the 75 companies lack accounts each year (5 in 2023, 3 in 2024 and 3 in 2025).
+Their revenue is estimated from the number of employees, and it makes up only 0.8–1.2 % of the total.
 
 
 The model uses these data:
